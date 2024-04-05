@@ -38,18 +38,22 @@ is automatically determined by algorithm. Cannot be higher than 1.}
 
 \item{k}{number of neighbors for links.}
 
-\item{rel_method}{method for relevance function. Default is "PCHIP".}
+\item{rel_method}{method for relevance function. Default is "PCHIP". Choices
+are "PCHIP" and "density".}
 
 \item{...}{relevance function settings.}
 }
 \value{
 an list object which includes:
- \item{x_new}{SMOTEd feature matrix}
- \item{y_new}{SMOTEd target variable}
+ \item{x_new}{Balanced feature matrix}
+ \item{y_new}{Balanced target variable}
+ \item{groups_new}{categories of new data}
+ \item{x_original}{original feature matrix}
+ \item{y_original}{original target variable}
+ \item{groups_original}{categories of original data}
  \item{x_syn}{Synthetic feature matrix}
  \item{y_syn}{Synthetic target variable}
  \item{phi}{relevance function values for y}
- \item{y}{original y to be used to calculate new target values}
  \item{rel_model}{Details about relevance function. Can be used to calculate
  new relevance for test data.}
 }
@@ -58,7 +62,7 @@ an list object which includes:
 imbalanced regression data sets.
 }
 \details{
-Despite its name, it can undersample and oversample imbalanced data sets. It is
+Despite its name, it can both undersample and oversample imbalanced data sets. It is
 used to better estimate the rare values in regression. Algorithm is from
 Torgo et al. (2013). There are three classes: lower rare, not rare and upper
 rare. Lower rare class is samples that satisfy \eqn{\phi > treshold} and
