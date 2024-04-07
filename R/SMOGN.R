@@ -1,6 +1,6 @@
 #' @title SMOGN
 #'
-#' @description \code{SMOTER} applies undersampling and oversampling to
+#' @description \code{SMOGN} applies undersampling and oversampling to
 #' imbalanced regression data sets.
 #'
 #' @param x feature matrix or dataframe. Only numeric variables for now.
@@ -16,7 +16,7 @@
 #' is automatically determined by algorithm. Cannot be higher than 1.
 #' @param k number of neighbors for links.
 #' @param rel_method method for relevance function. Default is "PCHIP". Choices
-#' are "PCHIP" and "density".
+#' are "PCHIP" and "density". Ignored if phi is given.
 #' @param pert effects the variance of noises. Default is 0.02, same as the paper
 #' (Branco et al., 2017).
 #' @param ... relevance function settings.
@@ -58,8 +58,6 @@
 #' plot(x, y)
 #' plot(m_SMOGN$x_new, m_SMOGN$y_new)
 #'
-#' @importFrom ks kde
-#' @importFrom stats bw.ucv
 #' @importFrom stats median
 #'
 #' @rdname SMOGN
@@ -81,13 +79,9 @@ SMOGN <- function(x,
   n <- nrow(data)
   p <- ncol(data) - 1
 
-  i_order_y <- order(y)
-  data_ordered <- data[i_order_y,]
-  y_ordered <- y[i_order_y]
-
   if (is.null(phi)) {
     f_rel <- get(paste0("relevance_", rel_method))
-    m_rel <- f_rel(y = y)
+    m_rel <- f_rel(y = y, ...)
     phi <- m_rel$rel
   } else {
     if (length(phi) != n) {
@@ -101,9 +95,9 @@ SMOGN <- function(x,
     }
   }
 
-  i_rare_lower <- which(phi > thresh_rel & y < median(y))
-  i_rare_upper <- which(phi > thresh_rel & y > median(y))
-  i_notRare <- which(phi <= thresh_rel)
+  i_rare_lower <- (phi > thresh_rel & y < median(y))
+  i_rare_upper <- (phi > thresh_rel & y > median(y))
+  i_notRare <- (phi <= thresh_rel)
 
   data_notRare <- data[i_notRare, ]
   n_notRare <- nrow(data_notRare)

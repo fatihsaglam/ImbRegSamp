@@ -40,7 +40,7 @@ NULL, it is automatically determined by algorithm. Cannot be lower than 1.}
 is automatically determined by algorithm. Cannot be higher than 1.}
 
 \item{rel_method}{method for relevance function. Default is "PCHIP". Choices
-are "PCHIP" and "density".}
+are "PCHIP" and "density". Ignored if phi is given.}
 
 \item{pert}{effects the variance of noises. Default is 0.02, same as the paper
 (Branco et al., 2017).}
@@ -62,7 +62,7 @@ an list object which includes:
  new relevance for test data.}
 }
 \description{
-\code{SMOTER} applies undersampling and oversampling to
+\code{SMOGN} applies undersampling and oversampling to
 imbalanced regression data sets.
 }
 \details{
