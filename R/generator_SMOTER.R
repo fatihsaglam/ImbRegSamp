@@ -27,6 +27,9 @@ generator_SMOTER <- function(data_rare, perc_ov, k) {
   }
 
   n_syn <- round((perc_ov - 1) * n_rare)
+  if (n_syn == 0) {
+    return(matrix(NA, nrow = 0, ncol = p_rare + 1))
+  }
 
   NN_rare2rare <- get.knn(data_rare[,1:p_rare], k = k)$nn.index
   C <- rep(floor(n_syn / n_rare), n_rare)

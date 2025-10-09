@@ -23,6 +23,9 @@ generator_ROS <- function(data_rare, perc_ov) {
   }
 
   n_syn <- round((perc_ov - 1) * n_rare)
+  if (n_syn == 0) {
+    return(matrix(NA, nrow = 0, ncol = p_rare + 1))
+  }
 
   C <- rep(floor(n_syn / n_rare), n_rare)
   n_needed <- n_syn - sum(C)

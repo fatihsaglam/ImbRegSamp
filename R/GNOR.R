@@ -18,6 +18,7 @@
 #' are "PCHIP" and "density". IGNORred if phi is given.
 #' @param pert effects the variance of noises. Default is 0.02, same as the paper
 #' (Branco et al., 2019).
+#' @param verbose prints details.
 #' @param ... relevance function settings.
 #'
 #' @details
@@ -70,6 +71,7 @@ GNOR <- function(x,
                   perc_un = NULL,
                   rel_method = "PCHIP",
                   pert = 0.02,
+                 verbose = FALSE,
                   ...) {
 
   data <- as.matrix(cbind(x, y))
@@ -143,25 +145,26 @@ GNOR <- function(x,
     }
   }
 
-
-  cat(
-    "perc_ov_lower:",
-    perc_ov_lower,
-    "| perc_ov_upper:",
-    perc_ov_upper,
-    "| perc_un:",
-    perc_un,
-    "\n"
-  )
-  cat(
-    "n_lowerRare:",
-    n_lowerRare,
-    "| n_upperRare:",
-    n_upperRare,
-    "| n_notRare:",
-    n_notRare,
-    "\n"
-  )
+  if (verbose) {
+    cat(
+      "perc_ov_lower:",
+      perc_ov_lower,
+      "| perc_ov_upper:",
+      perc_ov_upper,
+      "| perc_un:",
+      perc_un,
+      "\n"
+    )
+    cat(
+      "n_lowerRare:",
+      n_lowerRare,
+      "| n_upperRare:",
+      n_upperRare,
+      "| n_notRare:",
+      n_notRare,
+      "\n"
+    )
+  }
 
   ### undersampling ###
   i_notRare_undersampled <-

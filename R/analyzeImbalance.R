@@ -48,6 +48,7 @@ analyzeImbalance <- function(
     phi = NULL,
     thresh_rel = 0.5,
     rel_method = "PCHIP",
+    verbose = FALSE,
     ...) {
 
   data <- as.matrix(cbind(x, y))
@@ -93,34 +94,38 @@ analyzeImbalance <- function(
   max_y_lowerRare <- if (n_lowerRare > 0) max(data_lowerRare[,p+1]) else NA
   min_y_upperRare <- if (n_upperRare > 0) min(data_upperRare[,p+1]) else NA
 
-  cat(
-    " Number of samples:\n",
-    "n:",
-    n,
-    "| n_rare:",
-    n_rare,
-    "| n_lowerRare:",
-    n_lowerRare,
-    "| n_upperRare:",
-    n_upperRare,
-    "| n_notRare:",
-    n_notRare,
-    "\n-----\n",
-    "Imbalance ratios:\n",
-    "imbRate:",
-    if (is.na(imbRate)) NA else formatC(imbRate, digits = 3, format = "f"),
-    "| imbRate lower",
-    if (is.na(imbRate_lower)) NA else formatC(imbRate_lower, digits = 3, format = "f"),
-    "| imbRate upper",
-    if (is.na(imbRate_upper)) NA else formatC(imbRate_upper, digits = 3, format = "f"),
-    "\n------\n",
-    "Bumps:\n",
-    "min y_upperRare:",
-    min_y_upperRare,
-    "| max y_lowerRare:",
-    if (n_lowerRare > 0) max_y_lowerRare else "no rare",
-    "\n"
-  )
+
+  if (verbose) {
+    cat(
+      " Number of samples:\n",
+      "n:",
+      n,
+      "| n_rare:",
+      n_rare,
+      "| n_lowerRare:",
+      n_lowerRare,
+      "| n_upperRare:",
+      n_upperRare,
+      "| n_notRare:",
+      n_notRare,
+      "\n-----\n",
+      "Imbalance ratios:\n",
+      "imbRate:",
+      if (is.na(imbRate)) NA else formatC(imbRate, digits = 3, format = "f"),
+      "| imbRate lower",
+      if (is.na(imbRate_lower)) NA else formatC(imbRate_lower, digits = 3, format = "f"),
+      "| imbRate upper",
+      if (is.na(imbRate_upper)) NA else formatC(imbRate_upper, digits = 3, format = "f"),
+      "\n------\n",
+      "Bumps:\n",
+      "min y_upperRare:",
+      min_y_upperRare,
+      "| max y_lowerRare:",
+      if (n_lowerRare > 0) max_y_lowerRare else "no rare",
+      "\n"
+    )
+
+  }
 
   data_original <- rbind(
     data_notRare,

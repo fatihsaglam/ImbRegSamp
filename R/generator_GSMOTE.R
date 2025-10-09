@@ -34,6 +34,9 @@ generator_GSMOTER <- function(data_rare, data_notRare, perc_ov, k,
   }
 
   n_syn <- round((perc_ov - 1) * n_rare)
+  if (n_syn == 0) {
+    return(matrix(NA, nrow = 0, ncol = p_rare + 1))
+  }
 
   m_rare2notRare <- FNN::get.knnx(data = data_notRare,
                              query = data_rare,

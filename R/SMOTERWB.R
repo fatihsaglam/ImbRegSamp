@@ -18,6 +18,7 @@
 #' @param n_weak_classifier number of weak classifiers for boosting.
 #' @param rel_method method for relevance function. Default is "PCHIP". Choices
 #' are "PCHIP" and "density". Ignored if phi is given.
+#' @param verbose prints details.
 #' @param ... relevance function settings.
 #'
 #' @details
@@ -81,6 +82,7 @@ SMOTERWB <-
            regressor = "lm",
            lr = 1,
            loss = "linear",
+           verbose = FALSE,
            ...) {
     data <- as.matrix(cbind(x, y))
     n <- nrow(data)
@@ -156,25 +158,46 @@ SMOTERWB <-
       }
     }
 
-    cat(
-      "perc_ov_lower:",
-      perc_ov_lower,
-      "| perc_ov_upper:",
-      perc_ov_upper,
-      "| perc_un:",
-      perc_un,
-      "\n"
-    )
-    cat(
-      "n_lowerRare:",
-      n_lowerRare,
-      "| n_upperRare:",
-      n_upperRare,
-      "| n_notRare:",
-      n_notRare,
-      "\n"
-    )
+    if (verbose) {
+      cat(
+        "perc_ov_lower:",
+        perc_ov_lower,
+        "| perc_ov_upper:",
+        perc_ov_upper,
+        "| perc_un:",
+        perc_un,
+        "\n"
+      )
+      cat(
+        "n_lowerRare:",
+        n_lowerRare,
+        "| n_upperRare:",
+        n_upperRare,
+        "| n_notRare:",
+        n_notRare,
+        "\n"
+      )
+    }
 
+    if (n_lowerRare == 0 & n_upperRare == 0) {
+      results <- list(
+        x_new = x,
+        y_new = y,
+        groups_new = NULL,
+        x_original = x,
+        y_original = y,
+        groups_original = NULL,
+        x_syn = NULL,
+        y_syn = NULL,
+        nl_original = NULL,
+        w = NULL,
+        noise_ratio = NULL,
+        phi = phi,
+        rel_model = m_rel$rel_model
+      )
+
+      return(results)
+    }
 
     data_original <- rbind(
       data_lowerRare,
@@ -187,7 +210,7 @@ SMOTERWB <-
     z <- c(rep(class_lowerRare, nrow(data_lowerRare)),
            rep(class_notRare, nrow(data_notRare)),
            rep(class_upperRare, nrow(data_upperRare)))
-    z <- as.factor(z)
+    z <- factor(z, levels = c(class_lowerRare, class_notRare, class_upperRare))
     phi <- c(phi_lowerRare, phi_notRare, phi_upperRare)
 
     # class_rare <- "rare"

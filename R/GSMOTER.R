@@ -23,6 +23,7 @@
 #' Default is 0.5
 #' @param rel_method method for relevance function. Default is "PCHIP". Choices
 #' are "PCHIP" and "density". Ignored if phi is given.
+#' @param verbose prints details.
 #' @param ... relevance function settings.
 #'
 #' @details
@@ -90,6 +91,7 @@ GSMOTER <-
            alpha_trunc = 0.5,
            alpha_def = 0.5,
            rel_method = "PCHIP",
+           verbose = FALSE,
            ...) {
 
     match.arg(alpha_sel, c("minority", "majority", "combined"))
@@ -179,24 +181,26 @@ GSMOTER <-
       }
     }
 
-    cat(
-      "perc_ov_lower:",
-      perc_ov_lower,
-      "| perc_ov_upper:",
-      perc_ov_upper,
-      "| perc_un:",
-      perc_un,
-      "\n"
-    )
-    cat(
-      "n_lowerRare:",
-      n_lowerRare,
-      "| n_upperRare:",
-      n_upperRare,
-      "| n_notRare:",
-      n_notRare,
-      "\n"
-    )
+    if (verbose) {
+      cat(
+        "perc_ov_lower:",
+        perc_ov_lower,
+        "| perc_ov_upper:",
+        perc_ov_upper,
+        "| perc_un:",
+        perc_un,
+        "\n"
+      )
+      cat(
+        "n_lowerRare:",
+        n_lowerRare,
+        "| n_upperRare:",
+        n_upperRare,
+        "| n_notRare:",
+        n_notRare,
+        "\n"
+      )
+    }
 
     ### undersampling ###
     i_notRare_undersampled <-

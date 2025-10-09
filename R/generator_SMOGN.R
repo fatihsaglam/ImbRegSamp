@@ -29,6 +29,9 @@ generator_SMOGN <- function(data_rare, perc_ov, k, pert = 0.02) {
   }
 
   n_syn <- round((perc_ov - 1) * n_rare)
+  if (n_syn == 0) {
+    return(matrix(NA, nrow = 0, ncol = p_rare + 1))
+  }
 
   m_NN_rare2rare <- get.knn(data = data_rare[,1:p_rare], k = k)
   i_NN_rare2rare <- m_NN_rare2rare$nn.index

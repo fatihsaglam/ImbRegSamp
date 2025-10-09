@@ -4,7 +4,15 @@
 \alias{analyzeImbalance}
 \title{Analyze Imbalance}
 \usage{
-analyzeImbalance(x, y, phi = NULL, thresh_rel = 0.5, rel_method = "PCHIP", ...)
+analyzeImbalance(
+  x,
+  y,
+  phi = NULL,
+  thresh_rel = 0.5,
+  rel_method = "PCHIP",
+  verbose = FALSE,
+  ...
+)
 }
 \arguments{
 \item{x}{feature matrix or dataframe. Only numeric variables for now.}

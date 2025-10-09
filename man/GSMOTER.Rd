@@ -17,6 +17,7 @@ GSMOTER(
   alpha_trunc = 0.5,
   alpha_def = 0.5,
   rel_method = "PCHIP",
+  verbose = FALSE,
   ...
 )
 }
@@ -52,6 +53,8 @@ Default is 0.5}
 
 \item{rel_method}{method for relevance function. Default is "PCHIP". Choices
 are "PCHIP" and "density". Ignored if phi is given.}
+
+\item{verbose}{prints details.}
 
 \item{...}{relevance function settings.}
 }

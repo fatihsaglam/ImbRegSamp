@@ -14,6 +14,7 @@ GNOR(
   perc_un = NULL,
   rel_method = "PCHIP",
   pert = 0.02,
+  verbose = FALSE,
   ...
 )
 }
@@ -41,6 +42,8 @@ are "PCHIP" and "density". IGNORred if phi is given.}
 
 \item{pert}{effects the variance of noises. Default is 0.02, same as the paper
 (Branco et al., 2019).}
+
+\item{verbose}{prints details.}
 
 \item{...}{relevance function settings.}
 }

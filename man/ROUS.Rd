@@ -13,6 +13,7 @@ ROUS(
   perc_ov_upper = NULL,
   perc_un = NULL,
   rel_method = "PCHIP",
+  verbose = FALSE,
   ...
 )
 }
@@ -37,6 +38,8 @@ is automatically determined by algorithm. Cannot be higher than 1.}
 
 \item{rel_method}{method for relevance function. Default is "PCHIP". Choices
 are "PCHIP" and "density". Ignored if phi is given.}
+
+\item{verbose}{prints details.}
 
 \item{...}{relevance function settings.}
 }

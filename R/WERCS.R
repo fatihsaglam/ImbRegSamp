@@ -16,6 +16,7 @@
 #' is automatically determined by algorithm. Cannot be higher than 1.
 #' @param rel_method method for relevance function. Default is "PCHIP". Choices
 #' are "PCHIP" and "density". Ignored if phi is given.
+#' @param verbose prints details.
 #' @param ... relevance function settings.
 #'
 #' @details
@@ -65,6 +66,7 @@ WERCS <- function(x,
                  perc_ov_upper = NULL,
                  perc_un = NULL,
                  rel_method = "PCHIP",
+                 verbose = FALSE,
                  ...) {
 
   data <- as.matrix(cbind(x, y))
@@ -142,24 +144,26 @@ WERCS <- function(x,
   }
 
 
-  cat(
-    "perc_ov_lower:",
-    perc_ov_lower,
-    "| perc_ov_upper:",
-    perc_ov_upper,
-    "| perc_un:",
-    perc_un,
-    "\n"
-  )
-  cat(
-    "n_lowerRare:",
-    n_lowerRare,
-    "| n_upperRare:",
-    n_upperRare,
-    "| n_notRare:",
-    n_notRare,
-    "\n"
-  )
+  if (verbose) {
+    cat(
+      "perc_ov_lower:",
+      perc_ov_lower,
+      "| perc_ov_upper:",
+      perc_ov_upper,
+      "| perc_un:",
+      perc_un,
+      "\n"
+    )
+    cat(
+      "n_lowerRare:",
+      n_lowerRare,
+      "| n_upperRare:",
+      n_upperRare,
+      "| n_notRare:",
+      n_notRare,
+      "\n"
+    )
+  }
 
   ### undersampling ###
   i_notRare_undersampled <-

@@ -102,6 +102,9 @@ generator_SMOTERWB <- function(data_rare,
   }
 
   n_syn <- round((perc_ov - 1) * n_rare)
+  if (n_syn == 0) {
+    return(matrix(NA, nrow = 0, ncol = p + 1))
+  }
 
   data_syn <- matrix(nrow = 0, ncol = p + 1)
   prop_sampling <- phi

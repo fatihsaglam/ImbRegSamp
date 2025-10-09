@@ -17,6 +17,7 @@
 #' @param k number of neighbors for links.
 #' @param rel_method method for relevance function. Default is "PCHIP". Choices
 #' are "PCHIP" and "density". Ignored if phi is given.
+#' @param verbose prints details.
 #' @param ... relevance function settings.
 #'
 #' @details
@@ -75,6 +76,7 @@ SMOTER <-
            perc_un = NULL,
            k = 5,
            rel_method = "PCHIP",
+           verbose = FALSE,
            ...) {
     data <- as.matrix(cbind(x, y))
     n <- nrow(data)
@@ -144,24 +146,26 @@ SMOTER <-
       }
     }
 
-    cat(
-      "perc_ov_lower:",
-      perc_ov_lower,
-      "| perc_ov_upper:",
-      perc_ov_upper,
-      "| perc_un:",
-      perc_un,
-      "\n"
-    )
-    cat(
-      "n_lowerRare:",
-      n_lowerRare,
-      "| n_upperRare:",
-      n_upperRare,
-      "| n_notRare:",
-      n_notRare,
-      "\n"
-    )
+    if (verbose) {
+      cat(
+        "perc_ov_lower:",
+        perc_ov_lower,
+        "| perc_ov_upper:",
+        perc_ov_upper,
+        "| perc_un:",
+        perc_un,
+        "\n"
+      )
+      cat(
+        "n_lowerRare:",
+        n_lowerRare,
+        "| n_upperRare:",
+        n_upperRare,
+        "| n_notRare:",
+        n_notRare,
+        "\n"
+      )
+    }
 
     ### undersampling ###
     i_notRare_undersampled <-
