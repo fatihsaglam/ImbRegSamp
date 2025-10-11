@@ -1,7 +1,7 @@
 Package: ImbRegSamp
 Type: Package
 Title: Resampling for Imbalanced Regression
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: 
         c(person("Fatih", "Saglam", email = "saglamf89@gmail.com", 
         role = c("aut", "cre"), 
