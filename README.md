@@ -1,5 +1,10 @@
 # ImbRegSamp
 
+> **This package is no longer developed.** All methods of `ImbRegSamp` are now part
+> of the [imbalanceKit](https://github.com/fatihsaglam/imbalanceKit) package, and
+> development continues there. Please use `imbalanceKit` instead:
+> `remotes::install_github("fatihsaglam/imbalanceKit")`
+
 Sampling methods for imbalanced regression. Implemented resampling
 methods are:
 
@@ -12,7 +17,7 @@ and Ribeiro 2017)
 
 3- Random over-under sampling
 
-4- WERSC (Branco, Torgo, and Ribeiro 2019)
+4- WERCS (Branco, Torgo, and Ribeiro 2019)
 
 5- GNO (Gaussian Noise Oversampling) (Branco, Torgo, and Ribeiro 2019)
 
@@ -51,8 +56,6 @@ Estimation](https://link.springer.com/article/10.1007/s10994-021-06023-5)
 (Steininger et al. 2021)
 
 3- Sigmoid relevance (Luis Torgo and Ribeiro 2009)
-
-More methods will be added.
 
 # R installation
 

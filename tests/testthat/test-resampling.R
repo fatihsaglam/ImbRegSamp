@@ -1,6 +1,6 @@
 methods_all <- list(SMOTER = SMOTER, SMOGN = SMOGN, GNOR = GNOR,
-                    GSMOTER = GSMOTER, ROUS = ROUS, WERCS = WERCS,
-                    RAHyRL = RAHyRL)
+                    GSMOTER = GSMOTER, ROUS = ROUS, RAHyRL = RAHyRL,
+                    WERCS = function(...) WERCS(..., thresh_rel = 0.5))
 
 make_data <- function(seed) {
   set.seed(seed)
@@ -106,4 +106,28 @@ test_that("SMOGN safe distance is half of the median feature distance", {
   s <- generator_SMOGN(rare, 6, k = 3)
   d <- apply(s[, 1:4], 1, function(m) min(sqrt(colSums((t(rare[, 1:4]) - m)^2))))
   expect_lt(max(d), 0.1)
+})
+
+test_that("WERCS samples with relevance weights in the whole data", {
+  n <- 20000
+  v <- c(0, 0.2, 0.6, 1)
+  phi <- rep(v, n / 4)
+  y <- seq_len(n) ### identifies the sample
+  set.seed(1)
+  m <- WERCS(y, y, phi = phi)
+  expect_length(m$y_syn, n / 2)
+  share <- as.vector(table(factor(phi[m$y_syn], v))) / (n / 2)
+  expect_equal(share, v / sum(v), tolerance = 0.03)
+  kept <- m$y_new[seq_len(length(m$y_new) - n / 2)]
+  p_kept <- as.vector(table(factor(phi[kept], v))) / (n / 4)
+  expect_equal(p_kept, exp(-2 * (1 - v) / sum(1 - v)), tolerance = 0.03)
+  expect_equal(m$x_new, m$y_new)
+  expect_warning(m <- WERCS(y, y, phi = 0 * phi), "not changed")
+  expect_equal(sort(unname(m$y_new)), y)
+})
+
+test_that("WERCS with a threshold replicates with relevance weights", {
+  set.seed(1)
+  s <- generator_WERCS(cbind(1:2, 1:2), 5001, c(0.6, 0.9))
+  expect_equal(mean(s[, 1] == 2), 0.6, tolerance = 0.03)
 })

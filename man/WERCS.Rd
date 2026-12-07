@@ -8,12 +8,14 @@ WERCS(
   x,
   y,
   phi = NULL,
-  thresh_rel = 0.5,
+  thresh_rel = NULL,
   perc_ov_lower = NULL,
   perc_ov_upper = NULL,
   perc_un = NULL,
   rel_method = "PCHIP",
   verbose = FALSE,
+  O = 0.5,
+  U = 0.5,
   ...
 )
 }
@@ -25,21 +27,31 @@ WERCS(
 \item{phi}{Relevance values for each sample. Default is NULL. If NULL,
 inverse of kernel density estimation is used.}
 
-\item{thresh_rel}{threshold to determine rare values. Default is 0.5.}
+\item{thresh_rel}{threshold to determine rare values. Default is NULL, which
+means that no threshold is used, as in the paper. See details.}
 
 \item{perc_ov_lower}{percentage of oversampling of lower rare samples. If
-NULL, it is automatically determined by algorithm. Cannot be lower than 1.}
+NULL, it is automatically determined by algorithm. Cannot be lower than 1.
+Only used if \code{thresh_rel} is given.}
 
 \item{perc_ov_upper}{percentage of oversampling of upper rare samples. If
-NULL, it is automatically determined by algorithm. Cannot be lower than 1.}
+NULL, it is automatically determined by algorithm. Cannot be lower than 1.
+Only used if \code{thresh_rel} is given.}
 
 \item{perc_un}{percentage of undersampling of non-rare samples. If NULL, it
-is automatically determined by algorithm. Cannot be higher than 1.}
+is automatically determined by algorithm. Cannot be higher than 1. Only used
+if \code{thresh_rel} is given.}
 
 \item{rel_method}{method for relevance function. Default is "PCHIP". Choices
 are "PCHIP" and "density". Ignored if phi is given.}
 
 \item{verbose}{prints details.}
+
+\item{O}{number of replicated samples, as a proportion of the sample size.
+Default is 0.5. Not used if \code{thresh_rel} is given.}
+
+\item{U}{number of draws for removing samples, as a proportion of the sample
+size. Default is 0.5. Not used if \code{thresh_rel} is given.}
 
 \item{...}{relevance function settings.}
 }
@@ -63,8 +75,17 @@ an list object which includes:
 imbalanced regression data sets.
 }
 \details{
-WERSC (Branco et al., 2019) is similar to random sampling but sampling is conducted as biased random
-weighted by \eqn{1 - \phi}.
+WERCS (Branco et al., 2019) does not divide the data into rare and not rare
+samples. All samples can be replicated or removed. Replicated samples are
+drawn with weights \eqn{\phi} and removed samples with weights
+\eqn{1 - \phi}. Both are drawn with replacement, as in the UBL package of the
+authors, so the number of removed samples is lower than \eqn{U \times n}. The
+groups in the output are only labels. They are based on a threshold of 0.5, and
+replicated not rare samples are called "notRareSyn".
+
+If \code{thresh_rel} is given, lower rare, not rare and upper rare groups are
+used as in \code{\link{SMOTER}}. Rare samples are replicated with weights
+\eqn{\phi}, and not rare samples to keep are selected with weights \eqn{\phi}.
 }
 \examples{
 x <- rnorm(100)

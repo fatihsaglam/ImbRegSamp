@@ -7,21 +7,38 @@
 #' @param y target variable.
 #' @param phi Relevance values for each sample. Default is NULL. If NULL,
 #' inverse of kernel density estimation is used.
-#' @param thresh_rel threshold to determine rare values. Default is 0.5.
+#' @param thresh_rel threshold to determine rare values. Default is NULL, which
+#' means that no threshold is used, as in the paper. See details.
+#' @param O number of replicated samples, as a proportion of the sample size.
+#' Default is 0.5. Not used if \code{thresh_rel} is given.
+#' @param U number of draws for removing samples, as a proportion of the sample
+#' size. Default is 0.5. Not used if \code{thresh_rel} is given.
 #' @param perc_ov_lower percentage of oversampling of lower rare samples. If
 #' NULL, it is automatically determined by algorithm. Cannot be lower than 1.
+#' Only used if \code{thresh_rel} is given.
 #' @param perc_ov_upper percentage of oversampling of upper rare samples. If
 #' NULL, it is automatically determined by algorithm. Cannot be lower than 1.
+#' Only used if \code{thresh_rel} is given.
 #' @param perc_un percentage of undersampling of non-rare samples. If NULL, it
-#' is automatically determined by algorithm. Cannot be higher than 1.
+#' is automatically determined by algorithm. Cannot be higher than 1. Only used
+#' if \code{thresh_rel} is given.
 #' @param rel_method method for relevance function. Default is "PCHIP". Choices
 #' are "PCHIP" and "density". Ignored if phi is given.
 #' @param verbose prints details.
 #' @param ... relevance function settings.
 #'
 #' @details
-#' WERSC (Branco et al., 2019) is similar to random sampling but sampling is conducted as biased random
-#' weighted by \eqn{1 - \phi}.
+#' WERCS (Branco et al., 2019) does not divide the data into rare and not rare
+#' samples. All samples can be replicated or removed. Replicated samples are
+#' drawn with weights \eqn{\phi} and removed samples with weights
+#' \eqn{1 - \phi}. Both are drawn with replacement, as in the UBL package of the
+#' authors, so the number of removed samples is lower than \eqn{U \times n}. The
+#' groups in the output are only labels. They are based on a threshold of 0.5, and
+#' replicated not rare samples are called "notRareSyn".
+#'
+#' If \code{thresh_rel} is given, lower rare, not rare and upper rare groups are
+#' used as in \code{\link{SMOTER}}. Rare samples are replicated with weights
+#' \eqn{\phi}, and not rare samples to keep are selected with weights \eqn{\phi}.
 #'
 #' @return an list object which includes:
 #'  \item{x_new}{Balanced feature matrix}
@@ -62,21 +79,28 @@
 WERCS <- function(x,
                  y,
                  phi = NULL,
-                 thresh_rel = 0.5,
+                 thresh_rel = NULL,
                  perc_ov_lower = NULL,
                  perc_ov_upper = NULL,
                  perc_un = NULL,
                  rel_method = "PCHIP",
                  verbose = FALSE,
+                 O = 0.5,
+                 U = 0.5,
                  ...) {
 
   data <- as.matrix(cbind(x, y))
   n <- nrow(data)
   p <- ncol(data) - 1
 
-  i_order_y <- order(y)
-  data_ordered <- data[i_order_y, , drop = FALSE]
-  y_ordered <- y[i_order_y]
+  ### without a threshold, groups are only labels
+  use_groups <- !is.null(thresh_rel)
+  if (!use_groups) {
+    thresh_rel <- 0.5
+    if (!isTRUE(O >= 0) || !isTRUE(U >= 0)) {
+      stop("O and U must be non-negative numbers")
+    }
+  }
 
   if (is.null(phi)) {
     f_rel <- get(paste0("relevance_", rel_method))
@@ -108,6 +132,61 @@ WERCS <- function(x,
   n_lowerRare <- nrow(data_lowerRare)
   data_upperRare <- data[i_upperRare, , drop = FALSE]
   n_upperRare <- nrow(data_upperRare)
+
+  data_original <- rbind(
+    data_lowerRare,
+    data_notRare,
+    data_upperRare
+  )
+
+  groups_original <- c(rep("lowerRare", nrow(data_lowerRare)),
+                       rep("notRare", nrow(data_notRare)),
+                       rep("upperRare", nrow(data_upperRare)))
+  groups_original <- as.factor(groups_original)
+
+  if (!use_groups) {
+    if (any(phi > 1 + 1e-8)) {
+      stop("phi must be between 0 and 1")
+    }
+    w <- pmin(pmax(phi, 0), 1)
+    i_ov <- i_un <- integer(0)
+    if (all(w == 0)) {
+      warning("All relevance values are zero, the data are not changed.",
+              call. = FALSE)
+    } else {
+      i_ov <- sample(1:n, floor(O * n), replace = TRUE, prob = w)
+      if (any(w < 1)) {
+        i_un <- sample(1:n, floor(U * n), replace = TRUE, prob = 1 - w)
+      }
+    }
+    i_keep <- setdiff(c(which(i_lowerRare), which(i_notRare), which(i_upperRare)),
+                      i_un)
+    if (verbose) {
+      cat("replicated:", length(i_ov), "| removed:", n - length(i_keep), "\n")
+    }
+
+    data_syn <- data[i_ov, , drop = FALSE]
+    data_new <- rbind(data[i_keep, , drop = FALSE], data_syn)
+    labels_keep <- ifelse(i_lowerRare, "lowerRare",
+                          ifelse(i_upperRare, "upperRare", "notRare_undersampled"))
+    labels_syn <- ifelse(i_lowerRare, "lowerSyn",
+                         ifelse(i_upperRare, "upperSyn", "notRareSyn"))
+    groups_new <- as.factor(unname(c(labels_keep[i_keep], labels_syn[i_ov])))
+
+    return(list(
+      x_new = data_new[, 1:p, drop = p == 1],
+      y_new = data_new[, p + 1],
+      groups_new = groups_new,
+      x_original = data_original[, 1:p, drop = p == 1],
+      y_original = data_original[, p + 1],
+      groups_original = groups_original,
+      x_syn = data_syn[, 1:p, drop = p == 1],
+      y_syn = data_syn[, p + 1],
+      phi = phi,
+      phi_original = c(phi[i_lowerRare], phi[i_notRare], phi[i_upperRare]),
+      rel_model = m_rel$rel_model
+    ))
+  }
 
   n_effbump <- sum(n_notRare > 0,
                    n_lowerRare > 0,
@@ -193,17 +272,6 @@ WERCS <- function(x,
                   rep("lowerRare", nrow(data_lowerRare)),
                   rep("upperRare", nrow(data_upperRare)))
   groups_new <- as.factor(groups_new)
-
-  data_original <- rbind(
-    data_lowerRare,
-    data_notRare,
-    data_upperRare
-  )
-
-  groups_original <- c(rep("lowerRare", nrow(data_lowerRare)),
-                       rep("notRare", nrow(data_notRare)),
-                       rep("upperRare", nrow(data_upperRare)))
-  groups_original <- as.factor(groups_original)
 
   results <- list(
     x_new = data_new[, 1:p, drop = p == 1],

@@ -11,6 +11,11 @@ bibliography: references.bib
 
 # ImbRegSamp
 
+> **This package is no longer developed.** All methods of `ImbRegSamp` are now part
+> of the [imbalanceKit](https://github.com/fatihsaglam/imbalanceKit) package, and
+> development continues there. Please use `imbalanceKit` instead:
+> `remotes::install_github("fatihsaglam/imbalanceKit")`
+
 Sampling methods for imbalanced regression. Implemented resampling methods are:
 
 1- [SMOTER](https://link.springer.com/chapter/10.1007/978-3-642-40669-0_33) [@10.1007/978-3-642-40669-0_33]
@@ -19,7 +24,7 @@ Sampling methods for imbalanced regression. Implemented resampling methods are:
 
 3- Random over-under sampling
 
-4- WERSC [@BRANCO201976]
+4- WERCS [@BRANCO201976]
 
 5- GNO (Gaussian Noise Oversampling) [@BRANCO201976]
 
@@ -54,8 +59,6 @@ Implemented relevance functions are:
 2- [Inverse Kernel Density Estimation](https://link.springer.com/article/10.1007/s10994-021-06023-5) [@steininger2021]
 
 3- Sigmoid relevance [@torgo2009precision]
-
-More methods will be added.
 
 # R installation
 

@@ -27,14 +27,7 @@ generator_WERCS <- function(data_rare, perc_ov, phi) {
     return(matrix(NA, nrow = 0, ncol = p_rare + 1))
   }
 
-  C <- rep(floor(n_syn / n_rare), n_rare)
-  n_needed <- n_syn - sum(C)
-  ii <- sample(1:n_rare, n_needed, prob = pmax(phi, 1e-6))
-  C[ii] <- C[ii] + 1
-
-  i_selected <- unlist(sapply(1:n_rare, function(m) {
-    rep(m, C[m])
-  }))
+  i_selected <- sample(1:n_rare, n_syn, replace = TRUE, prob = pmax(phi, 1e-6))
 
   data_syn <- data_rare[i_selected,,drop = FALSE]
   return(data_syn)

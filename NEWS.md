@@ -1,3 +1,15 @@
+# ImbRegSamp 0.2.1
+
+This is the last version of `ImbRegSamp`. Development continues in
+[imbalanceKit](https://github.com/fatihsaglam/imbalanceKit), which includes all
+methods of this package.
+
+- `WERCS()` follows the algorithm of Branco et al. (2019): samples of the whole data
+  are replicated with their relevance as weights and removed with one minus
+  relevance as weights, without a threshold. Arguments `O` and `U` control the
+  amounts. If `thresh_rel` is given, groups are used as before, but replicated
+  samples are now selected with relevance weights instead of almost equally.
+
 # ImbRegSamp 0.2.0
 
 ## Resampling
