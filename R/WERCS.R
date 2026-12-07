@@ -33,6 +33,7 @@
 #'  \item{x_syn}{Synthetic feature matrix}
 #'  \item{y_syn}{Synthetic target variable}
 #'  \item{phi}{relevance function values for y}
+#'  \item{phi_original}{relevance function values in the order of y_original}
 #'  \item{rel_model}{Details about relevance function. Can be used to calculate
 #'  new relevance for test data.}
 #'
@@ -74,12 +75,12 @@ WERCS <- function(x,
   p <- ncol(data) - 1
 
   i_order_y <- order(y)
-  data_ordered <- data[i_order_y,]
+  data_ordered <- data[i_order_y, , drop = FALSE]
   y_ordered <- y[i_order_y]
 
   if (is.null(phi)) {
     f_rel <- get(paste0("relevance_", rel_method))
-    m_rel <- f_rel(y = y)
+    m_rel <- f_rel(y = y, ...)
     phi <- m_rel$rel
   } else {
     m_rel <- list()
@@ -99,13 +100,13 @@ WERCS <- function(x,
 
   i_lowerRare <- (phi > thresh_rel & y < median(y))
   i_upperRare <- (phi > thresh_rel & y > median(y))
-  i_notRare <- (phi <= thresh_rel)
+  i_notRare <- !(i_lowerRare | i_upperRare)
 
-  data_notRare <- data[i_notRare, ]
+  data_notRare <- data[i_notRare, , drop = FALSE]
   n_notRare <- nrow(data_notRare)
-  data_lowerRare <- data[i_lowerRare,]
+  data_lowerRare <- data[i_lowerRare, , drop = FALSE]
   n_lowerRare <- nrow(data_lowerRare)
-  data_upperRare <- data[i_upperRare,]
+  data_upperRare <- data[i_upperRare, , drop = FALSE]
   n_upperRare <- nrow(data_upperRare)
 
   n_effbump <- sum(n_notRare > 0,
@@ -169,7 +170,7 @@ WERCS <- function(x,
   i_notRare_undersampled <-
     sample(1:n_notRare, round(n_notRare * perc_un), prob = pmax(phi[i_notRare], 1e-6))
   data_notRare_undersampled <-
-    data_notRare[i_notRare_undersampled,]
+    data_notRare[i_notRare_undersampled, , drop = FALSE]
   ### undersampling finished ###
 
   data_lowerSyn <-
@@ -205,17 +206,18 @@ WERCS <- function(x,
   groups_original <- as.factor(groups_original)
 
   results <- list(
-    x_new = data_new[, 1:p],
+    x_new = data_new[, 1:p, drop = p == 1],
     y_new = data_new[, p + 1],
     groups_new = groups_new,
-    x_original = data_original[, 1:p],
+    x_original = data_original[, 1:p, drop = p == 1],
     y_original = data_original[, p + 1],
     groups_original = groups_original,
-    x_syn = data_syn[, 1:p],
+    x_syn = data_syn[, 1:p, drop = p == 1],
     y_syn = data_syn[, p + 1],
     phi = phi,
+    phi_original = c(phi[i_lowerRare], phi[i_notRare], phi[i_upperRare]),
     rel_model = m_rel$rel_model
   )
 
-
+  return(results)
 }

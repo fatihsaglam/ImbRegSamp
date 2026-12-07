@@ -31,6 +31,11 @@ generator_SMOTER <- function(data_rare, perc_ov, k) {
     return(matrix(NA, nrow = 0, ncol = p_rare + 1))
   }
 
+  ### single rare sample has no neighbor to interpolate, replicate it
+  if (k < 1) {
+    return(generator_ROS(data_rare = data_rare, perc_ov = perc_ov))
+  }
+
   NN_rare2rare <- get.knn(data_rare[,1:p_rare], k = k)$nn.index
   C <- rep(floor(n_syn / n_rare), n_rare)
   n_needed <- n_syn - sum(C)

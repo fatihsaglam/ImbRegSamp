@@ -51,8 +51,10 @@ utilityScores <- function(y_test, pred_test, y_train, p = 0.5, loss = "absolute"
     loss <- (y_test - pred_test)^2
   }
 
-  L_B <- ifelse(pred_test < y_test, abs(y_test - bumps[2]), abs(y_test - Inf))
-  L_B <- pmin(L_B, Inf)
+  ### benefit is bounded only when prediction moves from y towards the median
+  towards_median <- (y_test >= bumps[2] & pred_test < y_test) |
+    (y_test < bumps[2] & pred_test > y_test)
+  L_B <- ifelse(towards_median, abs(y_test - bumps[2]), Inf)
 
   L_C <- ifelse(pred_test < y_test, abs(y_test - bumps[1]), abs(y_test - bumps[3]))
   L_C <- pmin(L_C, Inf)

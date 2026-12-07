@@ -68,7 +68,7 @@ relevance_sigmoid <-
     rel_H <- 1/(1 + exp(-s_H*(y_new_scaled - c_H)))
 
     rel <- rep(1, length(y_new))
-    rel[y_new_scaled > 0] <- rel_H[y_new_scaled > 0]
+    rel[y_new_scaled >= 0] <- rel_H[y_new_scaled >= 0]
     rel[y_new_scaled < 0] <- rel_L[y_new_scaled < 0]
 
     return(list(

@@ -38,11 +38,20 @@ generator_GSMOTER <- function(data_rare, data_notRare, perc_ov, k,
     return(matrix(NA, nrow = 0, ncol = p_rare + 1))
   }
 
+  ### single rare sample has no rare neighbor
+  if (k < 1) {
+    if (alpha_sel == "minority") {
+      return(generator_ROS(data_rare = data_rare, perc_ov = perc_ov))
+    }
+    alpha_sel <- "majority"
+  }
+
+  ### rare samples are not in data_notRare, so first neighbor is not itself
   m_rare2notRare <- FNN::get.knnx(data = data_notRare,
                              query = data_rare,
-                             k = 1 + 1)
-  NN_rare2notRare <- m_rare2notRare$nn.index[, -1, drop = FALSE]
-  D_rare2notRare <- m_rare2notRare$nn.dist[, -1, drop = FALSE]
+                             k = 1)
+  NN_rare2notRare <- m_rare2notRare$nn.index
+  D_rare2notRare <- m_rare2notRare$nn.dist
 
   m_rare2rare <- FNN::get.knnx(data = data_rare,
                              query = data_rare,
@@ -61,7 +70,7 @@ generator_GSMOTER <- function(data_rare, data_notRare, perc_ov, k,
 
     data_center <- data_rare[i, , drop = FALSE]
 
-    for (j in 1:C[i]) {
+    for (j in seq_len(C[i])) {
       ### Surface ###
       if (alpha_sel == "minority") {
         i_selected_neighbor_rare <- sample(1:k, 1)

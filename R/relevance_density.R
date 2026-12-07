@@ -55,9 +55,13 @@ relevance_density <-
       f_bw <- get(paste0("bw.", bw_method))
       h <- f_bw(y)
     }
+    ### densities are scaled by training range, so relevance does not depend on
+    ### the unit of y or on the other values in y_new
+    dens_train <- kde(y, h = h, eval.points = y)$estimate
     dens <- kde(y, h = h, eval.points = y_new)$estimate
-    dens_scaled <- (dens - min(dens)) / (max(dens) - min(dens))
-    rel <- pmax(1 - alpha*dens, epsilon)
+    dens_scaled <- (dens - min(dens_train)) / (max(dens_train) - min(dens_train))
+    dens_scaled <- pmin(pmax(dens_scaled, 0), 1)
+    rel <- pmax(1 - alpha*dens_scaled, epsilon)
 
     return(list(
       rel = rel,

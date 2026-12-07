@@ -24,6 +24,7 @@
 #'  \item{y_original}{original target variable}
 #'  \item{groups_original}{categories of original data}
 #'  \item{phi}{relevance function values for y}
+#'  \item{phi_original}{relevance function values in the order of y_original}
 #'  \item{rel_model}{Details about relevance function. Can be used to calculate
 #'  new relevance for test data.}
 #'
@@ -77,13 +78,13 @@ analyzeImbalance <- function(
 
   i_lowerRare <- (phi > thresh_rel & y < median(y))
   i_upperRare <- (phi > thresh_rel & y > median(y))
-  i_notRare <- (phi <= thresh_rel)
+  i_notRare <- !(i_lowerRare | i_upperRare)
 
-  data_notRare <- data[i_notRare, ]
+  data_notRare <- data[i_notRare, , drop = FALSE]
   n_notRare <- nrow(data_notRare)
-  data_lowerRare <- data[i_lowerRare,, drop = FALSE]
+  data_lowerRare <- data[i_lowerRare, , drop = FALSE]
   n_lowerRare <- nrow(data_lowerRare)
-  data_upperRare <- data[i_upperRare,, drop = FALSE]
+  data_upperRare <- data[i_upperRare, , drop = FALSE]
   n_upperRare <- nrow(data_upperRare)
   n_rare <- n_lowerRare + n_upperRare
 
@@ -139,10 +140,11 @@ analyzeImbalance <- function(
   groups_original <- as.factor(groups_original)
 
   results <- list(
-    x_original = data_original[, 1:p],
+    x_original = data_original[, 1:p, drop = p == 1],
     y_original = data_original[, p + 1],
     groups_original = groups_original,
     phi = phi,
+    phi_original = c(phi[i_notRare], phi[i_lowerRare], phi[i_upperRare]),
     rel_model = m_rel$rel_model,
     imbRate = imbRate,
     imbRate_lower = imbRate_lower,

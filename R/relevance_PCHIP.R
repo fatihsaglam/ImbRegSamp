@@ -96,7 +96,7 @@ relevance_PCHIP <-
     }
     ### end checking, new derivatives ###
 
-    c <- (3 * gamma - 2 * b[-s] + b[-1]) / h
+    c <- (3 * gamma - 2 * b[-s] - b[-1]) / h
     d <- (b[-s] - 2 * gamma + b[-1]) / h ^ 2
 
     ii <- rep(1, length(y_new))
@@ -107,8 +107,8 @@ relevance_PCHIP <-
     diffs <- y_new - S_points[ii]
 
     phi <- a[ii] + b[ii] * diffs + c[ii] * diffs ^ 2 + d[ii] * diffs ^ 3
-    phi[y_new < S_points[1]] <- 1
-    phi[y_new > S_points[3]] <- 1
+    phi[y_new < S_points[1]] <- S_phi[1]
+    phi[y_new > S_points[s]] <- S_phi[s]
     phi <- unname(phi)
 
     return(list(

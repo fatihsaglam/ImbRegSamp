@@ -33,11 +33,12 @@ generator_GNOR <- function(data_rare, perc_ov, pert = 0.02) {
   C[ii] <- C[ii] + 1
 
   data_syn <- matrix(NA, nrow = 0, ncol = p_rare + 1)
-  sds <- apply(data_rare, 2, sd) +
-    1e-6 ### for zero or near zero variances
+  sds <- apply(data_rare, 2, sd)
+  sds[is.na(sds)] <- 0 ### single rare sample
+  sds <- sds + 1e-6 ### for zero or near zero variances
 
   for (i in 1:n_rare) {
-    for (j in 1:C[i]) {
+    for (j in seq_len(C[i])) {
       center <- data_rare[i, , drop = FALSE]
       syn <- center + rnorm(n = p_rare + 1, mean = 0, sd = sds*pert)
 

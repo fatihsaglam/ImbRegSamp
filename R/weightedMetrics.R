@@ -148,7 +148,7 @@ WMAPE <- function(truth, pred, phi = NULL, ...) {
     phi <- phi/sum(phi)*length(truth)
   }
 
-  sum(abs(truth - pred)/truth*phi)/sum(phi)
+  sum(abs(truth - pred)/abs(truth)*phi)/sum(phi)
 }
 
 #'

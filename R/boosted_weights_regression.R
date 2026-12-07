@@ -1,6 +1,6 @@
-#' @title Boosted Weights for SMOTE with Boosting for Regression (SMOTERWB)
+#' @title Boosted Weights for SMOTE with Boosting for Regression (RAHyRL)
 #'
-#' @description Calculation of Boosted Weights for SMOTE with Boosting for regression (SMOTERWB).
+#' @description Calculation of Boosted Weights for SMOTE with Boosting for regression (RAHyRL).
 #'
 #' @param x feature matrix.
 #' @param y a factor class variable. Can work with more than two classes.
@@ -11,7 +11,7 @@
 #' no transformation. Other options are "square" and "exponential".
 #'
 #' @details
-#' Calculation of Boosted Weights for SMOTERWB with Boosting.
+#' Calculation of Boosted Weights for RAHyRL with Boosting.
 #'
 #' @return a vector of case weights.
 #'  \item{w}{last weight vector of boosting process}
@@ -35,7 +35,7 @@ boosted_weights_regression <-
 
     if (regressor == "lm") {
       weakLearner <- function(x, y, dat, w) {
-        m <- lm.wfit(x = x, y = y, w = w)
+        m <- lm.wfit(x = cbind(1, x), y = y, w = w)
         pred <- m$fitted.values
         return(pred)
       }

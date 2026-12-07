@@ -25,7 +25,7 @@ Sampling methods for imbalanced regression. Implemented resampling methods are:
 
 6- GSMOTER (Geometric SMOTE for Regression) [@CAMACHO2022116387]
 
-7- SMOTERWB (SMOTER with Boosting)
+7- RAHyRL (Robust Hybrid Resampling Method, RA-HyRL)
 
 Implemented metrics are:
 

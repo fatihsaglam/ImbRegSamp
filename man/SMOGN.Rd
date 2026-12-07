@@ -61,6 +61,7 @@ an list object which includes:
  \item{x_syn}{Synthetic feature matrix}
  \item{y_syn}{Synthetic target variable}
  \item{phi}{relevance function values for y}
+ \item{phi_original}{relevance function values in the order of y_original}
  \item{rel_model}{Details about relevance function. Can be used to calculate
  new relevance for test data.}
 }

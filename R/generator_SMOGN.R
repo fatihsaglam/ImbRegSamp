@@ -33,6 +33,11 @@ generator_SMOGN <- function(data_rare, perc_ov, k, pert = 0.02) {
     return(matrix(NA, nrow = 0, ncol = p_rare + 1))
   }
 
+  ### single rare sample has no neighbor, only noise can be used
+  if (k < 1) {
+    return(generator_GNOR(data_rare = data_rare, perc_ov = perc_ov, pert = pert))
+  }
+
   m_NN_rare2rare <- get.knn(data = data_rare[,1:p_rare], k = k)
   i_NN_rare2rare <- m_NN_rare2rare$nn.index
   d_NN_rare2rare <- m_NN_rare2rare$nn.dist
@@ -52,7 +57,7 @@ generator_SMOGN <- function(data_rare, perc_ov, k, pert = 0.02) {
     1e-6 ### for zero or near zero variances
 
   for (i in 1:n_rare) {
-    for (j in 1:C[i]) {
+    for (j in seq_len(C[i])) {
       i_nn_selected <- sample(1:k, 1)
       DistM_x <- d_NN_rare2rare[i,i_nn_selected]
       center <- data_rare[i, , drop = FALSE]

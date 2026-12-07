@@ -106,6 +106,18 @@ generator_RAHyRL <- function(data_rare,
     return(matrix(NA, nrow = 0, ncol = p + 1))
   }
 
+  ### no usable rare sample, replicate based on relevance
+  if (all(fl == "bad")) {
+    warning("All ", class_rare, " samples are flagged as noise without rare ",
+            "neighbors. They are replicated instead of interpolated.",
+            call. = FALSE)
+    i_selected <- sample(1:n_rare, n_syn, replace = TRUE, prob = pmax(phi, 1e-6))
+    return(data_rare[i_selected, , drop = FALSE])
+  }
+
+  ### rows of rare samples in data_notNoise
+  phi_notNoise <- phi[nl_rare == "notNoise"]
+
   data_syn <- matrix(nrow = 0, ncol = p + 1)
   prop_sampling <- phi
   prop_sampling[fl == "bad"] <- 0
@@ -123,7 +135,7 @@ generator_RAHyRL <- function(data_rare,
     if (fl[i] == "good") {
       NN_i <- NN[i, 1:k[i]]
       NN_i_rare <- NN_i[z_notNoise[NN_i] == class_rare]
-      i_k <- sample(1:length(NN_i_rare), 1, prob = phi[NN_i_rare] + 1e-5)
+      i_k <- sample(1:length(NN_i_rare), 1, prob = phi_notNoise[NN_i_rare] + 1e-5)
       lambda <- runif(1)
       kk <- data_notNoise[NN_i_rare[i_k], , drop = FALSE]
       data_rare_i_temp <- data_rare[i, , drop = FALSE]
