@@ -15,7 +15,13 @@
 #' @param perc_un percentage of undersampling of non-rare samples. If NULL, it
 #' is automatically determined by algorithm. Cannot be higher than 1.
 #' @param k_max to increase maximum number of neighbors. Determined automatically.
-#' @param n_weak_classifier number of weak classifiers for boosting.
+#' @param n_weak_learner number of weak learners for boosting. Default is 50.
+#' @param type type of boosting used in noise detection. 1 is regression boosting on y, 2 is
+#' classification boosting on lower rare, not rare and upper rare groups. Default is 2.
+#' @param regressor weak learner when type is 1. "lm" or "rpart". Default is "lm".
+#' @param lr learning rate when type is 1. Default is 1.
+#' @param loss loss function when type is 1. "linear", "square" or "exponential". Default
+#' is "linear".
 #' @param rel_method method for relevance function. Default is "PCHIP". Choices
 #' are "PCHIP" and "density". Ignored if phi is given.
 #' @param verbose prints details.

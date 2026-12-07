@@ -22,12 +22,12 @@ relevance_sigmoid(
 
 \item{adj_points}{a numeric vector of length 2. They are control points which
 represents the points where relevance equals \eqn{0.5}. First value is the lower,
-second is the upper \eqn{0.5}. Default is NULL and automatically decided based on
+second is the upper \eqn{0.5}. They are in the original scale of y. Default is NULL and automatically decided based on
 IQR statistics.}
 
 \item{delta}{precision value. Default is \eqn{1e-4}.}
 
-\item{k}{decay factor. Default is \eqn{0.1}.}
+\item{k}{decay factor. Default is \eqn{0.5}.}
 }
 \value{
 a vector of relevance values.

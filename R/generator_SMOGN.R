@@ -41,10 +41,11 @@ generator_SMOGN <- function(data_rare, perc_ov, k, pert = 0.02) {
   m_NN_rare2rare <- get.knn(data = data_rare[,1:p_rare], k = k)
   i_NN_rare2rare <- m_NN_rare2rare$nn.index
   d_NN_rare2rare <- m_NN_rare2rare$nn.dist
-  d_rare2rare <- Dist(data_rare)
+  d_rare2rare <- Dist(data_rare[, 1:p_rare, drop = FALSE])
 
+  ### safe distance is half of the median distance in feature space
   maxD <- sapply(1:n_rare, function(i) {
-    median(d_rare2rare[i,-i])
+    median(d_rare2rare[i,-i]) / 2
   })
 
   C <- rep(floor(n_syn / n_rare), n_rare)

@@ -7,10 +7,10 @@
 #' @param coef coefficient for IQR outlier range. Default is \eqn{1.5}.
 #' @param adj_points a numeric vector of length 2. They are control points which
 #' represents the points where relevance equals \eqn{0.5}. First value is the lower,
-#' second is the upper \eqn{0.5}. Default is NULL and automatically decided based on
+#' second is the upper \eqn{0.5}. They are in the original scale of y. Default is NULL and automatically decided based on
 #' IQR statistics.
 #' @param delta precision value. Default is \eqn{1e-4}.
-#' @param k  decay factor. Default is \eqn{0.1}.
+#' @param k  decay factor. Default is \eqn{0.5}.
 #'
 #' @details
 #' \code{relevance_sigmoid} is a relevance function. It is used to determine
@@ -49,17 +49,16 @@ relevance_sigmoid <-
            k = 0.5) {
 
     y_med <- median(y)
-    y_scaled <- y - y_med
     y_new_scaled <- y_new - y_med
 
     if (is.null(adj_points)) {
-      IQR <- IQR(y_scaled)
+      IQR <- IQR(y)
       adj_points <-
-        quantile(y_scaled, c(0.25, 0.75)) + c(-IQR * coef, IQR * coef)
+        quantile(y, c(0.25, 0.75)) + c(-IQR * coef, IQR * coef)
     }
 
-    c_L <- adj_points[1]
-    c_H <- adj_points[2]
+    c_L <- adj_points[1] - y_med
+    c_H <- adj_points[2] - y_med
 
     s_L <- -log(1/delta - 1)/abs(c_L*k)
     s_H <- log(1/delta - 1)/abs(c_H*k)

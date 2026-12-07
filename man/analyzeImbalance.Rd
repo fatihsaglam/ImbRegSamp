@@ -27,6 +27,8 @@ inverse of kernel density estimation is used.}
 \item{rel_method}{method for relevance function. Default is "PCHIP". Choices
 are "PCHIP" and "density". Ignored if phi is given.}
 
+\item{verbose}{prints details.}
+
 \item{...}{relevance function settings.}
 }
 \value{

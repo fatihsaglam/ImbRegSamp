@@ -71,8 +71,8 @@ imbalanced regression data sets.
 }
 \details{
 SMOGN (Branco et al., 2017) generates synthetic data sometimes SMOTE-like
-and sometimes by adding Gaussian noise. It compares the length of link to the
-median distance to other rare samples. If the first is higher, SMOGN generates
+and sometimes by adding Gaussian noise. It compares the length of link to
+half of the median distance to other rare samples. If the first is higher, SMOGN generates
 by adding noise. If the second is higher, it generates sample on the link.
 }
 \examples{

@@ -48,3 +48,12 @@ test_that("lm boosting weights do not change when y is shifted", {
   expect_equal(boosted_weights_regression(x, y),
                boosted_weights_regression(x, y + 100))
 })
+
+test_that("sigmoid adj_points are in the original scale of y", {
+  y <- 101:200
+  r <- relevance_sigmoid(y, y_new = c(110, 190), adj_points = c(110, 190))
+  expect_equal(r$rel, c(0.5, 0.5))
+  m <- relevance_sigmoid(y)
+  expect_equal(relevance_sigmoid(y, adj_points = m$rel_model$pars$adj_points)$rel,
+               m$rel)
+})

@@ -51,7 +51,17 @@ are "PCHIP" and "density". Ignored if phi is given.}
 
 \item{...}{relevance function settings.}
 
-\item{n_weak_classifier}{number of weak classifiers for boosting.}
+\item{n_weak_learner}{number of weak learners for boosting. Default is 50.}
+
+\item{type}{type of boosting used in noise detection. 1 is regression boosting on y, 2 is
+classification boosting on lower rare, not rare and upper rare groups. Default is 2.}
+
+\item{regressor}{weak learner when type is 1. "lm" or "rpart". Default is "lm".}
+
+\item{lr}{learning rate when type is 1. Default is 1.}
+
+\item{loss}{loss function when type is 1. "linear", "square" or "exponential". Default
+is "linear".}
 }
 \value{
 an list object which includes:

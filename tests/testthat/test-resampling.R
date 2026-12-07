@@ -97,3 +97,13 @@ test_that("relevance settings are passed by all methods", {
     expect_equal(r$rel_model$pars$coef, 1, info = nm)
   }
 })
+
+test_that("SMOGN safe distance is half of the median feature distance", {
+  ### nearly equal distances: neighbors are closer than the median but never
+  ### closer than half of it, so only noise is added
+  rare <- cbind(diag(c(1, 1.1, 1.2, 1.3)), 0)
+  set.seed(1)
+  s <- generator_SMOGN(rare, 6, k = 3)
+  d <- apply(s[, 1:4], 1, function(m) min(sqrt(colSums((t(rare[, 1:4]) - m)^2))))
+  expect_lt(max(d), 0.1)
+})

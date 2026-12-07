@@ -9,6 +9,7 @@
 #' @param thresh_rel threshold to determine rare values. Default is 0.5.
 #' @param rel_method method for relevance function. Default is "PCHIP". Choices
 #' are "PCHIP" and "density". Ignored if phi is given.
+#' @param verbose prints details.
 #' @param ... relevance function settings.
 #'
 #' @details
